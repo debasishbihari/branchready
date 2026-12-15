@@ -4,10 +4,10 @@ After checking out a branch, run `branchready status` to see whether its npm dep
 
 ## Install
 
-BranchReady requires Node.js 22 or later. Run these commands from your project directory. [BranchReady on npm](https://www.npmjs.com/package/branchready/v/0.2.2)
+BranchReady requires Node.js 22 or later. Run these commands from your project directory. [BranchReady on npm](https://www.npmjs.com/package/branchready/v/0.2.3)
 
 ```sh
-npm install --save-dev --save-exact branchready@0.2.2
+npm install --save-dev --save-exact branchready@0.2.3
 npx branchready status
 ```
 
@@ -33,12 +33,12 @@ On `main`, the demo starts with a local dependency, a generated API client, and 
 <details>
 <summary>Create the demo repo locally</summary>
 
-Install the published BranchReady 0.2.2 outside the demo checkout so both branches use the same CLI.
+Install the published BranchReady 0.2.3 outside the demo checkout so both branches use the same CLI.
 
 ```sh
 demo=$(mktemp -d)
 mkdir "$demo/tools" "$demo/repo"
-(cd "$demo/tools" && npm install --save-exact --ignore-scripts --no-audit --no-fund branchready@0.2.2)
+(cd "$demo/tools" && npm install --save-exact --ignore-scripts --no-audit --no-fund branchready@0.2.3)
 export PATH="$demo/tools/node_modules/.bin:$PATH"
 cd "$demo/repo"
 ```
@@ -190,18 +190,18 @@ If the connection is recreated, register `publish.yml` with direct publish permi
 ## Release a new version
 
 1. Update the version in `package.json` and the version in the README install examples. Run `npm test`, commit and push to `main`, and wait for **Tests** to pass on that commit on Node.js 22 and 24. [GitHub Actions](https://github.com/debasishbihari/branchready/actions)
-2. Publish a GitHub release from the tested commit with a tag that matches `package.json`, such as `v0.2.3` for version `0.2.3`. Publishing the release triggers **Publish to npm**. The workflow checks the tag, runs the tests again, and publishes stable releases to `latest` and prereleases to `next`. [Create a GitHub release](https://github.com/debasishbihari/branchready/releases/new)
+2. Publish a GitHub release from the tested commit with a tag that matches `package.json`, such as `v0.2.4` for version `0.2.4`. Publishing the release triggers **Publish to npm**. The workflow checks the tag, runs the tests again, and publishes stable releases to `latest` and prereleases to `next`. [Create a GitHub release](https://github.com/debasishbihari/branchready/releases/new)
 3. Check that **Publish to npm** succeeds. npm may take a few minutes to make the exact version available. Verify it from a fresh project once it appears. [BranchReady on npm](https://www.npmjs.com/package/branchready)
 
 ## Verify an npm release
 
-Use a fresh project and install the exact release from the public npm registry. Substitute the version you are verifying for `0.2.2`.
+Use a fresh project and install the exact release from the public npm registry. Substitute the version you are verifying for `0.2.3`.
 
 ```sh
 verify_dir=$(mktemp -d)
 cd "$verify_dir"
 npm init -y
-npm install --save-dev --save-exact --registry=https://registry.npmjs.org branchready@0.2.2
+npm install --save-dev --save-exact --registry=https://registry.npmjs.org branchready@0.2.3
 node -p "require('./node_modules/branchready/package.json').version"
 ./node_modules/.bin/branchready mark dependencies
 ./node_modules/.bin/branchready status
@@ -210,4 +210,4 @@ npm audit signatures --registry=https://registry.npmjs.org
 
 The version command should print the version you installed, and `branchready status` should report `Local setup is ready.` In this fresh project, `npm audit signatures` should report one verified registry signature and one verified attestation. [npm provenance verification](https://docs.npmjs.com/viewing-package-provenance/)
 
-To inspect the release's source, open the provenance details on its npm version page and check that the source commit and build run match the GitHub release. [BranchReady 0.2.2 on npm](https://www.npmjs.com/package/branchready/v/0.2.2) · [GitHub releases](https://github.com/debasishbihari/branchready/releases)
+To inspect the release's source, open the provenance details on its npm version page and check that the source commit and build run match the GitHub release. [BranchReady 0.2.3 on npm](https://www.npmjs.com/package/branchready/v/0.2.3) · [GitHub releases](https://github.com/debasishbihari/branchready/releases)
