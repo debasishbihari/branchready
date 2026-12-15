@@ -1,0 +1,28 @@
+{
+  "name": "branchready",
+  "version": "0.2.1",
+  "description": "Check whether your checkout needs a dependency install, generated files, or environment variables.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/debasishbihari/branchready.git"
+  },
+  "type": "module",
+  "exports": {
+    "types": "./index.d.ts",
+    "default": "./index.js"
+  },
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "bin": {
+    "branchready": "cli.js"
+  },
+  "files": ["index.js", "index.d.ts", "cli.js"],
+  "scripts": {
+    "test": "node --test checks/status.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": ["git", "developer-tools", "setup", "environment-variables"],
+  "license": "UNLICENSED"
+}
