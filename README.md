@@ -179,10 +179,35 @@ Checks that use baselines require a manual `mark` even when all their files alre
 - For generated files, restore any missing inputs, run your generator, then mark the check after it succeeds. Configure `command` as a single line of text to have BranchReady display the exact command for you to run.
 - For required environment variables, the fix names the key and where to set it. It points to the last configured env file, which defaults to `.env`. If a process variable overrides those files with an empty value, or if the file list is empty, the fix points to the process environment.
 
+## Trusted Publishing
+
+npm lists `debasishbihari/branchready` and `publish.yml` as a **Valid** trusted publisher with direct publish permission. Release `0.2.2` was the first successful publish through this connection. [npm settings](https://www.npmjs.com/package/branchready/access) · [0.2.2 publish run](https://github.com/debasishbihari/branchready/actions/runs/49518387111)
+
+The publish job runs on a GitHub-hosted runner with Node.js 24 and `id-token: write`. npm authenticates the workflow through OpenID Connect and attaches a signed provenance statement. [Publish workflow](.github/workflows/publish.yml) · [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+
+If the connection is recreated, register `publish.yml` with direct publish permission. A new connection expires unless its first publish succeeds within two days. [npm publisher configuration expiry](https://docs.npmjs.com/trusted-publishers/#trusted-publisher-configuration-expiry)
+
 ## Release a new version
 
-1. Update the version in `package.json` and the npm install commands in this README. Run `npm test`, then commit and push the changes.
-2. Publish a GitHub release with the matching tag, such as `v0.2.2`. The **Publish to npm** workflow checks the tag, runs the tests, and publishes through npm Trusted Publishing. Stable releases use `latest`, and prereleases use `next`. [Create a GitHub release](https://github.com/debasishbihari/branchready/releases/new)
-3. Check the workflow result and confirm the version appears on npm. [GitHub Actions](https://github.com/debasishbihari/branchready/actions) · [BranchReady on npm](https://www.npmjs.com/package/branchready)
+1. Update the version in `package.json` and the version in the README install examples. Run `npm test`, commit and push to `main`, and wait for **Tests** to pass on that commit on Node.js 22 and 24. [GitHub Actions](https://github.com/debasishbihari/branchready/actions)
+2. Publish a GitHub release from the tested commit with a tag that matches `package.json`, such as `v0.2.3` for version `0.2.3`. Publishing the release triggers **Publish to npm**. The workflow checks the tag, runs the tests again, and publishes stable releases to `latest` and prereleases to `next`. [Create a GitHub release](https://github.com/debasishbihari/branchready/releases/new)
+3. Check that **Publish to npm** succeeds. npm may take a few minutes to make the exact version available. Verify it from a fresh project once it appears. [BranchReady on npm](https://www.npmjs.com/package/branchready)
 
-When adding or recreating the trusted publisher, allow direct publishing for `debasishbihari/branchready` and `publish.yml`. The new connection expires unless its first publish succeeds within two days. [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/#trusted-publisher-configuration-expiry)
+## Verify an npm release
+
+Use a fresh project and install the exact release from the public npm registry. Substitute the version you are verifying for `0.2.2`.
+
+```sh
+verify_dir=$(mktemp -d)
+cd "$verify_dir"
+npm init -y
+npm install --save-dev --save-exact --registry=https://registry.npmjs.org branchready@0.2.2
+node -p "require('./node_modules/branchready/package.json').version"
+./node_modules/.bin/branchready mark dependencies
+./node_modules/.bin/branchready status
+npm audit signatures --registry=https://registry.npmjs.org
+```
+
+The version command should print the version you installed, and `branchready status` should report `Local setup is ready.` In this fresh project, `npm audit signatures` should report one verified registry signature and one verified attestation. [npm provenance verification](https://docs.npmjs.com/viewing-package-provenance/)
+
+To inspect the release's source, open the provenance details on its npm version page and check that the source commit and build run match the GitHub release. [BranchReady 0.2.2 on npm](https://www.npmjs.com/package/branchready/v/0.2.2) · [GitHub releases](https://github.com/debasishbihari/branchready/releases)
