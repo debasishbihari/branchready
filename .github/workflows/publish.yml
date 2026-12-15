@@ -41,3 +41,47 @@ jobs:
           else
             npm publish --access public --tag latest
           fi
+
+  verify:
+    name: Verify npm release
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install and verify the published CLI
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          package="branchready@$version"
+          project="$(mktemp -d)"
+          trap 'rm -rf -- "$project"' EXIT
+          cd "$project"
+          printf '%s\n' '{"name":"branchready-publish-check","version":"1.0.0","private":true}' > package.json
+          export npm_config_registry=https://registry.npmjs.org
+          export npm_config_cache="$project/npm-cache"
+
+          # Retry the install itself because npm's install metadata can lag behind its version endpoint.
+          deadline=$((SECONDS + 15 * 60))
+          until npm install --save-dev --save-exact --ignore-scripts --no-audit --no-fund \
+            --prefer-online --fetch-retries=0 --fetch-timeout=15000 "$package" > install.log 2>&1; do
+            if ! grep -Eq 'code (E404|ETARGET|EAI_AGAIN|ECONNRESET|ETIMEDOUT|E50[234])([[:space:]]|$)' install.log \
+              || (( SECONDS >= deadline )); then
+              cat install.log >&2
+              echo "::error::Could not install $package from npm."
+              exit 1
+            fi
+            echo "Waiting for $package to become installable from npm."
+            sleep 15
+          done
+          cat install.log
+
+          node -e 'require("node:assert/strict").equal(require("./node_modules/branchready/package.json").version, process.argv[1])' "$version"
+          npm audit signatures
+          ./node_modules/.bin/branchready mark dependencies
+          ./node_modules/.bin/branchready status
