@@ -1,6 +1,6 @@
 {
   "name": "branchready",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Check whether your checkout needs a dependency install, generated files, or environment variables.",
   "repository": {
     "type": "git",

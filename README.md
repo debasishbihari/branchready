@@ -4,10 +4,10 @@ After checking out a branch, run `branchready status` to see whether its npm dep
 
 ## Install
 
-BranchReady requires Node.js 22 or later. Run these commands from your project directory. [BranchReady on npm](https://www.npmjs.com/package/branchready/v/0.2.1)
+BranchReady requires Node.js 22 or later. Run these commands from your project directory. [BranchReady on npm](https://www.npmjs.com/package/branchready/v/0.2.2)
 
 ```sh
-npm install --save-dev --save-exact branchready@0.2.1
+npm install --save-dev --save-exact branchready@0.2.2
 npx branchready status
 ```
 
@@ -33,12 +33,12 @@ On `main`, the demo starts with a local dependency, a generated API client, and 
 <details>
 <summary>Create the demo repo locally</summary>
 
-Install the published BranchReady 0.2.1 outside the demo checkout so both branches use the same CLI.
+Install the published BranchReady 0.2.2 outside the demo checkout so both branches use the same CLI.
 
 ```sh
 demo=$(mktemp -d)
 mkdir "$demo/tools" "$demo/repo"
-(cd "$demo/tools" && npm install --save-exact --ignore-scripts --no-audit --no-fund branchready@0.2.1)
+(cd "$demo/tools" && npm install --save-exact --ignore-scripts --no-audit --no-fund branchready@0.2.2)
 export PATH="$demo/tools/node_modules/.bin:$PATH"
 cd "$demo/repo"
 ```
