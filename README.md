@@ -191,7 +191,9 @@ If the connection is recreated, register `publish.yml` with direct publish permi
 
 1. Update the version in `package.json` and the version in the README install examples. Run `npm test`, commit and push to `main`, and wait for **Tests** to pass on that commit on Node.js 22 and 24. [GitHub Actions](https://github.com/debasishbihari/branchready/actions)
 2. Publish a GitHub release from the tested commit with a tag that matches `package.json`, such as `v0.2.5` for version `0.2.5`. Publishing the release triggers **Publish to npm**. The workflow checks the tag, runs the tests again, and publishes stable releases to `latest` and prereleases to `next`. [Create a GitHub release](https://github.com/debasishbihari/branchready/releases/new)
-3. Check that **Publish to npm** succeeds. npm may take a few minutes to make the exact version available. Verify it from a fresh project once it appears. [BranchReady on npm](https://www.npmjs.com/package/branchready)
+3. Wait for **Verify npm release** to pass. It starts after the publish job succeeds and retries the exact-version install from npm in a clean temporary project for up to 15 minutes. It checks the installed version, runs `npm audit signatures`, then runs `branchready mark dependencies` and `branchready status` to verify the CLI.
+
+In the 0.2.4 run, the clean install succeeded, the CLI reported **ready**, and npm verified one registry signature and one provenance attestation. [Successful 0.2.4 GitHub Actions run](https://github.com/debasishbihari/branchready/actions/runs/49524686121)
 
 ## Verify an npm release
 
